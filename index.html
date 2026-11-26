@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lieudit · 200 villes de France qui n'existent pas</title>
+  <meta name="description" content="Recevez une carte postale d'une ville française qui n'existe pas. 200 noms inventés, vérifiés un par un contre la liste officielle des communes.">
+  <meta name="theme-color" content="#1b3a6b">
+  <meta property="og:title" content="Lieudit · Bons baisers d'une ville qui n'existe pas">
+  <meta property="og:description" content="200 villes de France imaginaires, en cartes postales.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./">Lieudit</a>
+    <p class="tagline">200 villes de France qui n'existent pas</p>
+  </header>
+
+  <main>
+    <section class="desk" aria-label="Carte postale">
+      <div class="stack" id="stack"></div>
+
+      <div class="controls">
+        <button class="btn-primary" id="draw" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13.5l-3.5-3.5M20 16H6.5l3.5 3.5"/></svg>
+          Recevoir une autre carte
+        </button>
+        <p class="counter" id="counter" aria-live="polite"></p>
+        <div class="secondary">
+          <button class="btn-quiet" id="copy" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>
+            Copier le nom
+          </button>
+          <button class="btn-quiet" id="share" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 20.5 4l-5 16-4-6.5z"/><path d="m11.5 13.5 9-9.5"/></svg>
+            Envoyer la carte
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="rack" aria-labelledby="rack-title">
+      <div class="rack-head">
+        <h2 id="rack-title">Le présentoir</h2>
+        <p class="rack-sub">Les 200 cartes, dans l'ordre. Celles que tu as déjà reçues portent un coup de tampon.</p>
+        <label class="search">
+          <span class="visually-hidden">Chercher une ville</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          <input id="search" type="search" placeholder="Chercher une ville ou un département" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <p class="rack-stats" id="rack-stats"></p>
+      <ol class="rack-list" id="rack-list"></ol>
+      <p class="rack-empty" id="rack-empty" hidden>Aucune ville ne correspond. Pas même une imaginaire.</p>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p>Toutes ces villes sont imaginaires. Chaque nom a été comparé à la liste officielle des communes françaises (communes actuelles, déléguées et associées) : aucune n'existe, et aucune n'est à une lettre près d'une vraie commune. Les départements, les messages et les tampons sont pure fiction.</p>
+    <p>Toute ressemblance avec le village de vos vacances serait fortuite.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="villes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

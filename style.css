@@ -1,0 +1,311 @@
+/* Lieudit · la table du bureau de poste, une carte à la fois */
+
+:root {
+  --table: #1b3a6b;          /* bleu postal, le fond de toute la page */
+  --table-deep: #132c54;
+  --table-line: #2a4c82;
+  --on-table: #eef1f7;
+  --on-table-soft: #b7c4dc;
+  --card: #f7f3ea;           /* carton mat */
+  --card-line: #d9d1c0;
+  --ink: #23397f;            /* encre bleue du stylo et du tampon */
+  --ink-soft: #4a5d98;
+  --print: #1d1c1a;          /* noir d'imprimerie */
+  --print-soft: #5b574f;
+  --red: #d23a2c;            /* filet « par avion » */
+  --yellow: #f2b630;
+  --radius-card: 6px;
+  --shadow-card: 0 1px 2px rgb(8 18 40 / .35), 0 18px 40px -12px rgb(8 18 40 / .55);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --display: "Archivo", "Arial Narrow", sans-serif;
+  --hand: "Reenie Beanie", "Bradley Hand", cursive;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--table-line) var(--table-deep); }
+
+body {
+  margin: 0;
+  background: var(--table);
+  color: var(--on-table);
+  font-family: var(--display);
+  font-stretch: 100%;
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+::selection { background: var(--yellow); color: var(--print); }
+
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; border-radius: 4px; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- En-tête ---------- */
+
+.masthead {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.5rem 0;
+}
+
+.wordmark {
+  font-stretch: 62%; font-weight: 850; font-size: 1.75rem; letter-spacing: .01em;
+  text-transform: uppercase; color: var(--on-table); text-decoration: none; line-height: 1;
+}
+
+.tagline { margin: 0; color: var(--on-table-soft); font-size: .95rem; text-align: right; }
+
+/* ---------- La table et la pile ---------- */
+
+.desk {
+  max-width: 1120px; margin: 0 auto; padding: clamp(1.5rem, 5vw, 3.5rem) 1.5rem 0;
+  display: grid; justify-items: center;
+}
+
+.stack {
+  position: relative; width: min(100%, 900px);
+  aspect-ratio: 3 / 2;
+}
+
+.card {
+  position: absolute; inset: 0;
+  background: var(--card); color: var(--print);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  display: grid; grid-template-columns: minmax(0, 1.25fr) 1px minmax(0, 1fr);
+  padding: clamp(1.25rem, 3.4vw, 2.25rem);
+  column-gap: clamp(1rem, 2.6vw, 2rem);
+  transform: rotate(var(--tilt, 0deg));
+  will-change: transform;
+}
+
+/* filet rouge de séparation, comme au dos des vraies cartes */
+.card-rule { background: var(--red); width: 1px; margin: .5rem 0; }
+
+.card-left { display: flex; flex-direction: column; min-width: 0; }
+
+.greeting {
+  font-family: var(--hand); color: var(--ink);
+  font-size: clamp(1.6rem, 3.6vw, 2.5rem); line-height: 1; margin: 0 0 .15em;
+  transform: rotate(-2deg); transform-origin: left;
+}
+
+.town {
+  margin: 0; flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center;
+}
+
+.town-name {
+  display: block; width: 100%;
+  font-stretch: 62%; font-weight: 900; text-transform: uppercase;
+  line-height: .9; letter-spacing: -.01em;
+  color: var(--print);
+  overflow-wrap: normal; word-break: normal; hyphens: none;
+  text-wrap: balance;
+}
+
+.message {
+  font-family: var(--hand); color: var(--ink);
+  font-size: clamp(1.15rem, 2.1vw, 1.5rem); line-height: 1.05;
+  margin: .6rem 0 0; max-width: 32ch;
+}
+
+.signature { display: block; text-align: right; margin-top: .2rem; padding-right: 1rem; }
+
+.card-right { position: relative; display: flex; flex-direction: column; min-width: 0; }
+
+/* timbre : aplats francs, bord dentelé découpé au masque */
+.stamp {
+  align-self: flex-end;
+  width: clamp(72px, 12vw, 112px); aspect-ratio: 5 / 6;
+  padding: 6px; background: #fffdf8;
+  /* dentelure : des demi-trous sur le bord seulement */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, #0000 2.7px, #000 3px) -4px -4px / 8px 8px round;
+          mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle, #0000 2.7px, #000 3px) -4px -4px / 8px 8px round;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06);
+}
+.stamp svg { display: block; width: 100%; height: 100%; stroke: none; }
+
+.postmark {
+  position: absolute; top: clamp(30px, 5vw, 58px); right: clamp(46px, 8vw, 78px);
+  width: clamp(170px, 24vw, 236px); height: auto;
+  color: var(--ink); opacity: .8; mix-blend-mode: multiply;
+  transform: rotate(var(--pm-tilt, -12deg));
+  pointer-events: none;
+}
+.postmark text { fill: currentColor; stroke: none; font-family: var(--display); font-stretch: 62%; font-weight: 700; }
+
+.address {
+  margin-top: auto; list-style: none; padding: 0;
+  display: grid; gap: clamp(.35rem, 1vw, .6rem);
+}
+.address li {
+  border-bottom: 1px solid var(--card-line);
+  font-family: var(--hand); color: var(--ink);
+  font-size: clamp(1.1rem, 2.1vw, 1.45rem); line-height: 1.15; padding: 0 .25rem .1rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.address li:last-child { letter-spacing: .04em; }
+
+.card-meta {
+  margin: .9rem 0 0;
+  font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--print-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Commandes ---------- */
+
+.controls {
+  display: grid; justify-items: center; gap: .9rem;
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: .65rem;
+  background: var(--yellow); color: var(--print);
+  border: 0; border-radius: 999px;
+  padding: .95rem 1.6rem; font-weight: 750; font-size: 1.1rem; font-stretch: 88%;
+  box-shadow: 0 2px 0 rgb(0 0 0 / .18), 0 10px 24px -10px rgb(0 0 0 / .5);
+  transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .2s;
+}
+.btn-primary svg { width: 1.3em; height: 1.3em; stroke-width: 2.2; }
+.btn-primary:hover { background: #ffc444; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(1px) scale(.985); box-shadow: 0 1px 0 rgb(0 0 0 / .18); }
+.btn-primary:disabled { opacity: .7; cursor: progress; }
+
+.counter {
+  margin: 0; color: var(--on-table-soft); font-size: .9rem;
+  font-variant-numeric: tabular-nums; letter-spacing: .04em;
+}
+.counter strong { color: var(--on-table); font-weight: 700; }
+
+.secondary { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+
+.btn-quiet {
+  display: inline-flex; align-items: center; gap: .45rem;
+  background: transparent; color: var(--on-table);
+  border: 1px solid var(--table-line); border-radius: 999px;
+  padding: .55rem 1rem; font-size: .95rem;
+  transition: background-color .2s, border-color .2s;
+}
+.btn-quiet svg { width: 1.15em; height: 1.15em; }
+.btn-quiet:hover { background: var(--table-deep); border-color: var(--on-table-soft); }
+
+/* ---------- Le présentoir ---------- */
+
+.rack {
+  max-width: 1120px; margin: clamp(4.5rem, 10vw, 7rem) auto 0; padding: 0 1.5rem;
+}
+
+.rack-head {
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .5rem 2rem;
+  border-bottom: 1px solid var(--table-line); padding-bottom: 1.25rem;
+}
+.rack-head h2 {
+  grid-column: 1; margin: 0;
+  font-stretch: 62%; font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: .95; letter-spacing: -.01em;
+}
+.rack-sub { grid-column: 1; margin: 0; color: var(--on-table-soft); max-width: 52ch; }
+
+.search {
+  grid-column: 2; grid-row: 1 / span 2; align-self: end;
+  display: flex; align-items: center; gap: .5rem;
+  background: var(--table-deep); border: 1px solid var(--table-line); border-radius: 999px;
+  padding: 0 1rem; min-width: min(320px, 100%);
+}
+.search:focus-within { border-color: var(--yellow); }
+.search svg { width: 1.1rem; height: 1.1rem; color: var(--on-table-soft); flex: none; }
+.search input {
+  flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
+  color: var(--on-table); font: inherit; padding: .7rem 0; caret-color: var(--yellow);
+}
+.search input::placeholder { color: #93a5c6; }
+
+.rack-stats { margin: 1rem 0 .5rem; color: var(--on-table-soft); font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+.rack-list {
+  list-style: none; margin: 0; padding: 0;
+  columns: 4 220px; column-gap: 2rem;
+}
+.rack-list li { break-inside: avoid; }
+
+.rack-item {
+  width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: baseline; gap: .25rem;
+  background: none; border: 0; border-bottom: 1px solid rgb(255 255 255 / .06);
+  padding: .5rem .25rem; text-align: left; color: var(--on-table);
+  transition: background-color .15s, color .15s;
+}
+.rack-item:hover { background: var(--table-deep); }
+.rack-num { color: var(--on-table-soft); font-size: .78rem; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+.rack-name { font-size: .98rem; line-height: 1.25; }
+.rack-dep { color: var(--on-table-soft); font-size: .78rem; font-variant-numeric: tabular-nums; position: relative; }
+
+/* déjà reçue : un petit coup de tampon */
+.rack-item.is-seen .rack-dep::before {
+  content: ""; position: absolute; right: calc(100% + .4rem); top: 50%;
+  width: .8rem; height: .8rem; margin-top: -.45rem;
+  border: 1.5px solid var(--on-table-soft); border-radius: 50%; opacity: .8;
+}
+/* la carte du moment : le repère « maintenant » */
+.rack-item.is-current { color: var(--yellow); }
+.rack-item.is-current .rack-num { color: var(--yellow); }
+.rack-item.is-current .rack-name { font-weight: 700; }
+.rack-item.is-current .rack-dep::before { border-color: var(--yellow); background: var(--yellow); opacity: 1; }
+
+.rack-empty { color: var(--on-table-soft); padding: 2rem 0; }
+
+/* ---------- Pied de page ---------- */
+
+.colophon {
+  max-width: 1120px; margin: clamp(4rem, 8vw, 6rem) auto 0; padding: 2rem 1.5rem 3rem;
+  border-top: 1px solid var(--table-line); color: var(--on-table-soft); font-size: .88rem;
+}
+.colophon p { max-width: 75ch; margin: 0 0 .6rem; }
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem);
+  background: var(--card); color: var(--print); border-radius: 999px;
+  padding: .6rem 1.1rem; font-size: .95rem; font-weight: 600;
+  box-shadow: var(--shadow-card); opacity: 0; pointer-events: none;
+  transition: opacity .25s var(--ease-out), transform .35s var(--ease-out);
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Mobile : la carte se tient debout ---------- */
+
+@media (max-width: 640px) {
+  .masthead { padding: 1rem 1rem 0; flex-direction: column; align-items: flex-start; gap: .2rem; }
+  .tagline { text-align: left; font-size: .88rem; }
+  .desk { padding: 1.25rem 1rem 0; }
+  .stack { aspect-ratio: 3 / 4.6; max-height: 72vh; width: min(100%, calc(72vh * 3 / 4.6)); }
+  .card { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 1px auto; row-gap: 1rem; padding: 1.25rem; }
+  .card-rule { width: auto; height: 1px; margin: 0; }
+  .card-right { display: grid; grid-template-columns: 1fr auto; align-items: start; column-gap: .75rem; }
+  .stamp { grid-column: 2; grid-row: 1; width: 64px; }
+  .postmark { top: 22px; right: 26px; width: 150px; }
+  .address { grid-column: 1; grid-row: 1; margin-top: 0; align-self: end; }
+  .card-meta { grid-column: 1 / -1; margin-top: .75rem; }
+  .message { max-width: none; }
+  .rack { padding: 0 1rem; }
+  .rack-head { grid-template-columns: 1fr; }
+  .search { grid-column: 1; grid-row: auto; margin-top: .75rem; }
+  .rack-list { columns: 1; }
+  .colophon { padding: 2rem 1rem 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
