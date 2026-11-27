@@ -277,6 +277,12 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
   columns: 4 220px; column-gap: 2rem;
 }
 .rack-list li { break-inside: avoid; }
+.rack-letter {
+  break-after: avoid;
+  font-stretch: 62%; font-weight: 900; font-size: 1.6rem; line-height: 1;
+  color: var(--yellow); padding: 1.1rem .25rem .35rem;
+}
+.rack-letter:first-child { padding-top: .25rem; }
 
 .rack-item {
   width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: baseline; gap: .25rem;

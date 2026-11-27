@@ -363,13 +363,24 @@
     out.onfinish = () => prev.remove();
   }
 
+  // le présentoir est rangé par ordre alphabétique, une lettre en tête de chaque groupe
+  const initial = (name) => norm(name).charAt(0).toUpperCase();
   function renderRack() {
-    list.innerHTML = VILLES.map(([name, dep], i) => `
-      <li><button class="rack-item" type="button" data-i="${i}" data-q="${esc(norm(name + " " + dep + " " + (DEPTS[dep] || "")))}">
+    const order = [...VILLES.keys()].sort((a, b) =>
+      VILLES[a][0].localeCompare(VILLES[b][0], "fr", { sensitivity: "base" }));
+    let letter = "";
+    list.innerHTML = order.map((i) => {
+      const [name, dep] = VILLES[i];
+      const l = initial(name);
+      const head = l !== letter ? `<li class="rack-letter" data-l="${l}" aria-hidden="true">${l}</li>` : "";
+      letter = l;
+      return head + `
+      <li data-l="${l}"><button class="rack-item" type="button" data-i="${i}" data-q="${esc(norm(name + " " + dep + " " + (DEPTS[dep] || "")))}">
         <span class="rack-num">${pad(i + 1)}</span>
         <span class="rack-name">${esc(name)}</span>
         <span class="rack-dep" title="${esc(DEPTS[dep] || "")}">${dep}</span>
-      </button></li>`).join("");
+      </button></li>`;
+    }).join("");
   }
 
   function updateRack() {
@@ -392,6 +403,9 @@
       const match = !q || b.dataset.q.includes(q);
       b.parentElement.hidden = !match;
       if (match) shown++;
+    });
+    list.querySelectorAll(".rack-letter").forEach((h) => {
+      h.hidden = !list.querySelector(`li[data-l="${h.dataset.l}"]:not(.rack-letter):not([hidden])`);
     });
     empty.hidden = shown > 0;
   }
