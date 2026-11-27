@@ -135,32 +135,70 @@
     </svg>`;
   }
 
+  // ce que l'expéditeur écrit au dos (vide = le texte d'origine de la carte)
+  const ADDRESS = ["M. et Mme Personne", "3, impasse des Songes", "00000 NULLE-PART"];
+  const LIMITS = { m: 160, s: 32, a1: 34, a2: 34, a3: 34 };
+  const blankDraft = () => ({ m: "", s: "", a1: "", a2: "", a3: "" });
+  let draft = blankDraft();
+  let editing = false;
+  let received = false;
+  const hasDraft = () => Object.values(draft).some((v) => v.trim());
+
   let uid = 0;
   function cardEl(i) {
     const d = details(i);
     const el = document.createElement("article");
-    el.className = "card";
+    el.className = "card" + (editing ? " is-editing" : "");
     el.style.setProperty("--tilt", d.tilt + "deg");
     el.setAttribute("aria-label", `Carte postale n° ${d.n} : Bons baisers de ${d.name}`);
     const nameHtml = esc(d.name).replace(/-/g, "-<wbr>");
+    const val = (k, fallback) => esc(draft[k].trim() || fallback);
+    const field = (k, label, fallback, tag = "input") => tag === "textarea"
+      ? `<textarea class="message message-input" data-k="${k}" maxlength="${LIMITS[k]}" rows="3" aria-label="${label}" placeholder="${esc(fallback)}">${esc(draft[k])}</textarea>`
+      : `<input class="${k === "s" ? "signature signature-input" : "address-input"}" data-k="${k}" maxlength="${LIMITS[k]}" aria-label="${label}" placeholder="${esc(fallback)}" value="${esc(draft[k])}" autocomplete="off">`;
+
+    const message = editing
+      ? `<div class="message-edit">${field("m", "Ton message", d.message, "textarea")}${field("s", "Ta signature", d.signature)}</div>`
+      : `<p class="message">${val("m", d.message)}<span class="signature">${val("s", d.signature)}</span></p>`;
+    const address = ADDRESS.map((fallback, k) => editing
+      ? `<li>${field("a" + (k + 1), ["Nom du destinataire", "Adresse", "Code postal et ville"][k], fallback)}</li>`
+      : `<li>${val("a" + (k + 1), fallback)}</li>`).join("");
+
     el.innerHTML = `
       <div class="card-left">
         <p class="greeting">Bons baisers de</p>
         <h1 class="town"><span class="town-name">${nameHtml}</span></h1>
-        <p class="message">${esc(d.message)}<span class="signature">${esc(d.signature)}</span></p>
+        ${message}
       </div>
       <div class="card-rule" aria-hidden="true"></div>
       <div class="card-right">
         <div class="stamp">${stampSvg(d.landscape)}</div>
         ${postmarkSvg(d, ++uid)}
-        <ul class="address" aria-label="Adresse du destinataire">
-          <li>M. et Mme Personne</li>
-          <li>3, impasse des Songes</li>
-          <li>00000 NULLE-PART</li>
-        </ul>
+        <ul class="address" aria-label="Adresse du destinataire">${address}</ul>
         <p class="card-meta">Carte n° ${pad(d.n)} · ville imaginaire</p>
       </div>`;
+    el.addEventListener("input", (e) => {
+      const k = e.target.dataset && e.target.dataset.k;
+      if (k) { draft[k] = e.target.value.slice(0, LIMITS[k]); syncHash(); }
+    });
     return el;
+  }
+
+  // le lien d'une carte : #37, plus ce qui est écrit dessus s'il y a quelque chose
+  function hashFor(i) {
+    const p = new URLSearchParams();
+    Object.entries(draft).forEach(([k, v]) => { if (v.trim()) p.set(k, v.trim()); });
+    const q = p.toString();
+    return "#" + (i + 1) + (q ? "&" + q : "");
+  }
+  function syncHash() { if (current >= 0) history.replaceState(null, "", hashFor(current)); }
+  function parseHash() {
+    const [num, ...rest] = location.hash.slice(1).split("&");
+    const n = parseInt(num, 10);
+    const p = new URLSearchParams(rest.join("&"));
+    const d = blankDraft();
+    Object.keys(d).forEach((k) => { d[k] = (p.get(k) || "").slice(0, LIMITS[k]); });
+    return { n: n >= 1 && n <= TOTAL ? n - 1 : -1, draft: d };
   }
 
   // le nom prend toute la place qu'il peut, sans jamais déborder
@@ -218,6 +256,35 @@
   const search = document.getElementById("search");
   const toast = document.getElementById("toast");
 
+  const receivedNote = document.getElementById("received");
+  const editBtn = document.getElementById("edit");
+
+  function setReceived(on) {
+    received = on;
+    receivedNote.hidden = !on;
+  }
+
+  function setEditing(on) {
+    editing = on;
+    editBtn.setAttribute("aria-pressed", String(on));
+    editBtn.querySelector("span").textContent = on ? "J'ai fini d'écrire" : "Écrire sur la carte";
+    rerender();
+    if (on) {
+      const first = stack.querySelector(".card:last-child textarea");
+      if (first) first.focus({ preventScroll: true });
+    }
+  }
+
+  // redessine la carte du moment sans animation (passage en écriture, etc.)
+  function rerender() {
+    const prev = stack.querySelector(".card:last-child");
+    if (current < 0 || !prev) return;
+    const next = cardEl(current);
+    prev.replaceWith(next);
+    stack.querySelectorAll(".card").forEach((c) => { if (c !== next) c.remove(); });
+    fitName(next);
+  }
+
   function show(i, { animate = true } = {}) {
     if (i === current) return;
     const prev = stack.querySelector(".card:last-child");
@@ -229,7 +296,7 @@
     seen.add(i);
     bag = bag.filter((x) => x !== i);
     store.save({ seen: [...seen], bag });
-    history.replaceState(null, "", "#" + (i + 1));
+    syncHash();
     document.title = `Bons baisers de ${VILLES[i][0]} · Lieudit`;
     counter.innerHTML = `Carte <strong>n° ${pad(i + 1)}</strong> sur ${TOTAL} · ${seen.size} reçue${seen.size > 1 ? "s" : ""}`;
     updateRack();
@@ -321,6 +388,8 @@
   drawBtn.addEventListener("click", () => {
     if (busy) return;
     busy = true;
+    // une carte reçue appartient à son destinataire : la suivante repart vierge
+    if (received) { draft = blankDraft(); setReceived(false); }
     show(nextFromBag());
     setTimeout(() => { busy = false; }, reduceMotion.matches ? 0 : 380);
   });
@@ -332,8 +401,10 @@
   document.getElementById("share").addEventListener("click", async () => {
     if (current < 0) return;
     const name = VILLES[current][0];
-    const url = `${location.origin}${location.pathname}#${current + 1}`;
-    const text = `Bons baisers de ${name}. (Cette ville n'existe pas.)`;
+    const url = `${location.origin}${location.pathname}${hashFor(current)}`;
+    const text = hasDraft() && !received
+      ? `Je t'envoie une carte postale de ${name}. (Cette ville n'existe pas, mais le message, si.)`
+      : `Bons baisers de ${name}. (Cette ville n'existe pas.)`;
     if (navigator.share) {
       try { await navigator.share({ title: `Bons baisers de ${name}`, text, url }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
@@ -355,9 +426,17 @@
     if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); drawBtn.click(); }
   });
 
+  editBtn.addEventListener("click", () => {
+    if (received) { draft = blankDraft(); setReceived(false); }
+    setEditing(!editing);
+  });
+
   window.addEventListener("hashchange", () => {
-    const n = parseInt(location.hash.slice(1), 10);
-    if (n >= 1 && n <= TOTAL) show(n - 1);
+    const h = parseHash();
+    if (h.n < 0) return;
+    draft = h.draft;
+    setReceived(hasDraft());
+    if (h.n === current) rerender(); else show(h.n);
   });
 
   let resizeRaf;
@@ -369,8 +448,9 @@
   // ---------- démarrage ----------
 
   renderRack();
-  const fromHash = parseInt(location.hash.slice(1), 10);
-  show(fromHash >= 1 && fromHash <= TOTAL ? fromHash - 1 : nextFromBag(), { animate: false });
+  const start = parseHash();
+  if (start.n >= 0) { draft = start.draft; setReceived(hasDraft()); }
+  show(start.n >= 0 ? start.n : nextFromBag(), { animate: false });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => stack.querySelectorAll(".card").forEach(fitName));
   }

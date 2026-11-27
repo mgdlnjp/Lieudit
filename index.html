@@ -22,6 +22,10 @@
 
   <main>
     <section class="desk" aria-label="Carte postale">
+      <p class="received" id="received" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+        Tu as reçu une carte ! La ville n'existe pas, mais le message, si.
+      </p>
       <div class="stack" id="stack"></div>
 
       <div class="controls">
@@ -31,6 +35,10 @@
         </button>
         <p class="counter" id="counter" aria-live="polite"></p>
         <div class="secondary">
+          <button class="btn-quiet" id="edit" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 19.5 8.5 9 19H5v-4z"/><path d="m13.5 6.5 4 4"/></svg>
+            <span>Écrire sur la carte</span>
+          </button>
           <button class="btn-quiet" id="copy" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>
             Copier le nom
@@ -43,6 +51,14 @@
       </div>
     </section>
 
+    <!-- Emplacement publicitaire n° 1 : coller le bloc AdSense (ou autre régie) dans .ad-slot -->
+    <aside class="ad" aria-label="Publicité">
+      <p class="ad-label">Publicité</p>
+      <div class="ad-slot ad-leaderboard" data-ad-slot="haut">
+        <span class="ad-placeholder">Espace publicitaire · 728 × 90</span>
+      </div>
+    </aside>
+
     <section class="rack" aria-labelledby="rack-title">
       <div class="rack-head">
         <h2 id="rack-title">Le présentoir</h2>
@@ -50,13 +66,21 @@
         <label class="search">
           <span class="visually-hidden">Chercher une ville</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-          <input id="search" type="search" placeholder="Chercher une ville ou un département" autocomplete="off" spellcheck="false">
+          <input id="search" type="search" placeholder="Ville ou département" autocomplete="off" spellcheck="false">
         </label>
       </div>
       <p class="rack-stats" id="rack-stats"></p>
       <ol class="rack-list" id="rack-list"></ol>
       <p class="rack-empty" id="rack-empty" hidden>Aucune ville ne correspond. Pas même une imaginaire.</p>
     </section>
+
+    <!-- Emplacement publicitaire n° 2 -->
+    <aside class="ad" aria-label="Publicité">
+      <p class="ad-label">Publicité</p>
+      <div class="ad-slot ad-leaderboard" data-ad-slot="bas">
+        <span class="ad-placeholder">Espace publicitaire · 728 × 90</span>
+      </div>
+    </aside>
   </main>
 
   <footer class="colophon">
