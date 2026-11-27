@@ -164,7 +164,12 @@
       ? `<li>${field("a" + (k + 1), ["Nom du destinataire", "Adresse", "Code postal et ville"][k], fallback)}</li>`
       : `<li>${val("a" + (k + 1), fallback)}</li>`).join("");
 
+    const decor = window.LIEUDIT_DECORS
+      ? window.LIEUDIT_DECORS.pick(d.landscape, rng(i * 104729 + 3)())
+      : { caption: "", svg: "" };
     el.innerHTML = `
+      <div class="card-flip">
+      <div class="face face-text">
       <div class="card-left">
         <p class="greeting">Bons baisers de</p>
         <h1 class="town"><span class="town-name">${nameHtml}</span></h1>
@@ -176,7 +181,17 @@
         ${postmarkSvg(d, ++uid)}
         <ul class="address" aria-label="Adresse du destinataire">${address}</ul>
         <p class="card-meta">Carte n° ${pad(d.n)} · ville imaginaire</p>
+      </div>
+      </div>
+      <div class="face face-picture" role="img" aria-label="Vue de ${esc(d.name)} : ${esc(decor.caption)}" aria-hidden="true">
+        <div class="picture">${decor.svg}</div>
+        <p class="picture-caption"><span>${esc(d.name)} · ${esc(decor.caption)}</span><span>N° ${pad(d.n)}</span></p>
+      </div>
       </div>`;
+    el.addEventListener("click", (e) => {
+      if (editing || e.target.closest("input, textarea, button, a")) return;
+      flip(el);
+    });
     el.addEventListener("input", (e) => {
       const k = e.target.dataset && e.target.dataset.k;
       if (k) { draft[k] = e.target.value.slice(0, LIMITS[k]); syncHash(); }
@@ -259,6 +274,19 @@
   const receivedNote = document.getElementById("received");
   const editBtn = document.getElementById("edit");
 
+  const flipBtn = document.getElementById("flip");
+
+  // retourner la carte : le décor est au recto, le texte au verso
+  function flip(card = stack.querySelector(".card:last-child"), on) {
+    if (!card) return;
+    const flipped = on === undefined ? !card.classList.contains("is-flipped") : on;
+    card.classList.toggle("is-flipped", flipped);
+    card.querySelector(".face-text").setAttribute("aria-hidden", String(flipped));
+    card.querySelector(".face-picture").setAttribute("aria-hidden", String(!flipped));
+    flipBtn.setAttribute("aria-pressed", String(flipped));
+    flipBtn.querySelector("span").textContent = flipped ? "Revoir le message" : "Retourner la carte";
+  }
+
   function setReceived(on) {
     received = on;
     receivedNote.hidden = !on;
@@ -266,6 +294,7 @@
 
   function setEditing(on) {
     editing = on;
+    flip(undefined, false);
     editBtn.setAttribute("aria-pressed", String(on));
     editBtn.querySelector("span").textContent = on ? "J'ai fini d'écrire" : "Écrire sur la carte";
     rerender();
@@ -283,6 +312,7 @@
     prev.replaceWith(next);
     stack.querySelectorAll(".card").forEach((c) => { if (c !== next) c.remove(); });
     fitName(next);
+    flip(next, false);
   }
 
   function show(i, { animate = true } = {}) {
@@ -291,6 +321,7 @@
     const next = cardEl(i);
     stack.appendChild(next);
     fitName(next);
+    flip(next, false);
 
     current = i;
     seen.add(i);
@@ -424,6 +455,11 @@
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea, button, a") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); drawBtn.click(); }
+  });
+
+  flipBtn.addEventListener("click", () => {
+    if (editing) setEditing(false);
+    flip();
   });
 
   editBtn.addEventListener("click", () => {
